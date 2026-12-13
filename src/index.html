@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Northern Lights: aurora predictor</title>
+  <style>
+:root {
+  --bg: #0b1016; --surface: #111923; --line: #223040; --ink: #eaf0f5; --ink-2: #a9b6c3;
+  --ink-3: #6f7f8f; --green: #4fe3a1; --violet: #a78bfa; --red: #f87171;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: radial-gradient(80% 60% at 20% 0%, #10302a 0%, var(--bg) 60%);
+  color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; min-height: 100vh;
+}
+main { max-width: 760px; margin: 0 auto; padding: 48px 20px 64px; display: flex; flex-direction: column; gap: 24px; }
+h1 { font-size: clamp(32px, 6vw, 52px); line-height: 1; letter-spacing: -0.03em; margin: 8px 0 12px; }
+.lead { color: var(--ink-2); margin: 0; }
+.label, legend, .unit, small, .tag, summary, th, .note, footer { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+.label { color: var(--ink-3); font-size: 14px; margin: 0; }
+.accent { color: var(--green); }
+fieldset, .result {
+  border: 1px solid var(--line); border-radius: 22px; background: color-mix(in srgb, var(--surface) 80%, transparent);
+  padding: 20px; margin: 0;
+}
+@supports (corner-shape: squircle) { fieldset, .result, input, button, .error { corner-shape: squircle; } }
+legend { padding: 0 8px; color: var(--ink-2); font-size: 14px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+label.wide { grid-column: 1 / -1; }
+.unit { color: var(--ink-3); font-size: 12px; }
+small { color: var(--ink-3); font-size: 11px; line-height: 1.35; }
+input {
+  min-height: 44px; padding: 0 12px; border-radius: 14px; border: 1px solid var(--line);
+  background: var(--bg); color: var(--ink); font: inherit;
+}
+input:focus { outline: 2px solid var(--green); outline-offset: 2px; }
+.tag { margin-left: 8px; color: var(--green); font-size: 12px; }
+.note { color: var(--ink-3); font-size: 12px; margin: 12px 0 0; }
+button {
+  min-height: 52px; width: 100%; border: 0; border-radius: 14px; background: var(--green); color: #05130d;
+  font: 600 16px ui-monospace, "SF Mono", Menlo, monospace; cursor: pointer; margin-top: 16px;
+}
+button:hover { filter: brightness(1.08); }
+.result .big { font-size: 64px; font-weight: 800; letter-spacing: -0.04em; margin: 4px 0; line-height: 1; }
+.result .big.yes { color: var(--green); text-shadow: 0 0 24px rgb(79 227 161 / 0.45); }
+.warn { color: var(--violet); }
+.error { border: 1px solid var(--red); color: var(--red); border-radius: 14px; padding: 12px 16px; margin: 0; }
+details { margin-top: 12px; }
+summary { cursor: pointer; color: var(--ink-2); font-size: 13px; }
+table { margin-top: 10px; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; color: var(--ink-3); font-weight: 400; padding: 2px 24px 2px 0; }
+td { font-family: ui-monospace, monospace; }
+footer { color: var(--ink-3); font-size: 12px; }
+footer a { color: var(--ink-2); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Will you see the aurora?</h1>
+  </header>
+
+  {% if error %}
+    <p class="error" role="alert">{{ error }}</p>
+  {% endif %}
+
+  {% if result %}
+  <section class="result" aria-live="polite">
+    <p class="label">Chance of aurora</p>
+    <p class="big {{ 'yes' if result.probability >= threshold else '' }}">{{ '%.0f' | format(result.probability * 100) }}%</p>
+    <p>
+      {% if result.reason == 'daylight' %}
+        The sun is up or the sky is still too bright at that time, so aurora can't be seen.
+        In a dark sky the model would say {{ '%.0f' | format(result.model_probability * 100) }}%.
+      {% elif result.reason == 'twilight' %}
+        Twilight: the sky is not fully dark. In a dark sky the model would say {{ '%.0f' | format(result.model_probability * 100) }}%.
+      {% elif result.likely %}
+        Aurora is likely overhead in a clear, dark sky (the model's cut-off is {{ '%.0f' | format(threshold * 100) }}%).
+      {% else %}
+        Aurora is unlikely overhead (below the model's cut-off of {{ '%.0f' | format(threshold * 100) }}%).
+      {% endif %}
+    </p>
+    {% if not result.place.inside %}
+      <p class="warn">This place is outside the area the model was tested on
+        (Alaska, Yukon, western and central Canada to Hudson Bay), so treat the number with care.</p>
+    {% endif %}
+    <details>
+      <summary>The {{ result.inputs | length }} inputs the network received (moonlight is set to 0: the chance in a moonless sky)</summary>
+      <table>
+        {% for name, value in result.inputs %}
+          <tr><th>{{ name }}</th><td>{{ '%.3f' | format(value) }}</td></tr>
+        {% endfor %}
+      </table>
+    </details>
+  </section>
+  {% endif %}
+
+  <form method="post">
+    <fieldset>
+      <legend>Place and time</legend>
+      <div class="grid">
+        <label>Latitude <span class="unit">° north</span>
+          <input name="lat" inputmode="decimal" value="{{ values.lat }}" required></label>
+        <label>Longitude <span class="unit">° east (west is negative)</span>
+          <input name="lon" inputmode="decimal" value="{{ values.lon }}" required></label>
+        <label class="wide">Time <span class="unit">UTC</span>
+          <input name="time" type="datetime-local" value="{{ values.time }}" required></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Space weather
+        {% if values.source == 'live' %}<span class="tag">filled with the live NOAA readings</span>{% endif %}
+      </legend>
+      <div class="grid">
+        {% for name, label, unit, help in fields %}
+          <label title="{{ help }}">{{ label }} <span class="unit">{{ unit }}</span>
+            <input name="{{ name }}" inputmode="decimal" value="{{ values[name] }}" required>
+            <small>{{ help }}</small>
+          </label>
+        {% endfor %}
+      </div>
+      <p class="note">The solar wind is taken as steady over the last 6 hours.</p>
+    </fieldset>
+
+    <button type="submit">Predict</button>
+  </form>
+</main>
+</body>
+</html>

@@ -1,0 +1,64 @@
+{
+  "features": [
+    "bz",
+    "by",
+    "bt",
+    "speed",
+    "density",
+    "pressure",
+    "coupling",
+    "coupling_3h",
+    "coupling_6h",
+    "bz_3h",
+    "kp",
+    "kp_prev",
+    "mag_lat",
+    "mlt_sin",
+    "mlt_cos",
+    "doy_sin",
+    "doy_cos",
+    "sun_elev",
+    "moonlight"
+  ],
+  "log_features": [
+    "bt",
+    "density",
+    "pressure",
+    "coupling",
+    "coupling_3h",
+    "coupling_6h"
+  ],
+  "threshold": 0.25,
+  "hyperparameters": {
+    "n_layers": 4,
+    "n_neurons": 128,
+    "activation": "tanh",
+    "learning_rate": 0.0005781525589329859,
+    "dropout": 0.2,
+    "batch_size": 64,
+    "max_epochs": 80,
+    "best_epoch": 15
+  },
+  "split": {
+    "train": "2008-2016",
+    "validation": "2017-2018",
+    "test": "2019-2022"
+  },
+  "rows": {
+    "train": 47596,
+    "validation": 8099,
+    "test": 14370
+  },
+  "test_scores": {
+    "accuracy": 0.887891,
+    "precision": 0.468273,
+    "recall": 0.802478,
+    "f1": 0.591428,
+    "roc_auc": 0.929081
+  },
+  "validation_roc_auc": 0.914558,
+  "versions": {
+    "tensorflow": "2.16.2",
+    "keras": "3.13.2"
+  }
+}

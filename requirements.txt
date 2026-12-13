@@ -1,0 +1,15 @@
+# Model, notebook and app
+numpy==1.26.4
+pandas==3.0.1
+scikit-learn==1.8.0
+tensorflow==2.16.2
+keras==3.13.2
+joblib==1.5.3
+matplotlib==3.10.8
+
+# Flask app
+flask==3.1.3
+requests==2.32.5
+
+# Notebook
+jupyterlab

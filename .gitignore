@@ -1,0 +1,31 @@
+# Only the dataset and the camera list are tracked in data/
+data/*
+!data/aurora_hourly.csv.gz
+!data/cameras.json
+
+# macOS
+.DS_Store
+
+# Jupyter / Python
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+
+# AWS keys must never be committed
+*.pem
+*.ppk
+
+# Editors
+.vscode/
+.idea/
+
+# AI assistant files (keep out of the repo)
+CLAUDE.md
+AGENTS.md
+.claude/
+.codex/
+.cursor/
+graphify-out/

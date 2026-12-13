@@ -1,0 +1,14 @@
+# Upload only what the app needs: no notebook, dataset, training code or TensorFlow model.
+# requirements.txt stays out so Vercel installs the app's dependencies from pyproject.toml.
+/*
+!index.py
+!pyproject.toml
+!vercel.json
+!src
+!model
+src/*.ipynb
+src/train.py
+src/checks.py
+model/aurora_ann.keras
+model/scaler.joblib
+**/__pycache__
