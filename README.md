@@ -102,7 +102,7 @@ The model predicts the same hour its inputs describe. Test ROC-AUC when the 12 s
 
 - 1-3 hours ahead holds up. The app reuses the newest reading for later hours, like the saved network fed old inputs: by 6 hours that is no better than place and time alone, and after that it is worse. A network trained for a longer delay does a little better, but a day ahead adds almost nothing over place and time.
 
-### Live inputs for the app
+### Live inputs
 
 12 of the 19 inputs are the same for everyone and come from NOAA SWPC (free JSON, no key). The other 7 (`mag_lat`, `mlt_sin`, `mlt_cos`, `sun_elev`, `doy_sin`, `doy_cos`, `moonlight`) are calculated from latitude, longitude and the clock. The network learned from `moonlight` how a faint moon changes the camera labels; the app sets it to 0 and returns the real value separately.
 
